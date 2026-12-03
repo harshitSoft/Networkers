@@ -57,11 +57,9 @@ pipeline {
         stage('Test EC2 SSH Connection') {
             steps {
                 sshagent(credentials: [env.JENKINS_EC2_HNS_APP_SERVER]) {
-                    sh '''
-                        ssh -o StrictHostKeyChecking=no \
-                            ubuntu@15.252.19.203 \
-                            "echo EC2 SSH connection successful && hostname"
-                    '''
+                   sh """
+                        ssh -o StrictHostKeyChecking=no ubuntu@${EC2_INSTANCE} "echo EC2 SSH connection successful && hostname"
+                    """
                 }
             }
         }
@@ -590,8 +588,8 @@ pipeline {
                             echo "🧹 Removing unused Docker networks..."
                             docker network prune -f
 
-                            echo "🧹 Removing unused Docker volumes..."
-                            docker volume prune -f
+                            // echo "🧹 Removing unused Docker volumes..."
+                            // docker volume prune -f
 
                             echo "✅ Old backend deployment cleaned up successfully."
 

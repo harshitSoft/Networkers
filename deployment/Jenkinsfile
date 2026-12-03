@@ -56,7 +56,7 @@ pipeline {
     stages {
         stage('Test EC2 SSH Connection') {
             steps {
-                sshagent(credentials: ['networkers-ec2-aws-ssh-access-key']) {
+                sshagent(credentials: [env.JENKINS_EC2_HNS_APP_SERVER]) {
                     sh '''
                         ssh -o StrictHostKeyChecking=no \
                             ubuntu@15.252.19.203 \

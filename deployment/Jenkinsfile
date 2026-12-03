@@ -51,19 +51,21 @@ pipeline {
         NGINX_PRODUCTION_CONF = "networkers-production.conf"
         NGINX_STAGING_CONF = "networkers-staging.conf"
     }
-    stage('Test EC2 SSH Connection') {
-        steps {
-            sshagent(credentials: ['networkers-ec2-aws-ssh-access-key']) {
-                sh '''
-                    ssh -o StrictHostKeyChecking=no \
-                        ubuntu@15.252.19.203 \
-                        "echo EC2 SSH connection successful && hostname"
-                '''
-            }
-        }
-    }
+    
 
     stages {
+        stage('Test EC2 SSH Connection') {
+            steps {
+                sshagent(credentials: ['property-suchna-ec2-aws-ssh-access-key']) {
+                    sh '''
+                        ssh -o StrictHostKeyChecking=no \
+                            ubuntu@15.252.19.203 \
+                            "echo EC2 SSH connection successful && hostname"
+                    '''
+                }
+            }
+        }
+        
         stage('Validate Git Tag') {
             steps {
                 script {

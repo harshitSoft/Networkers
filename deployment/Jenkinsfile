@@ -58,7 +58,7 @@ pipeline {
             steps {
                 sshagent(credentials: [env.JENKINS_EC2_HNS_APP_SERVER]) {
                    sh """
-                        ssh -o StrictHostKeyChecking=no ubuntu@${EC2_INSTANCE} "echo EC2 SSH connection successful && hostname"
+                        ssh -o StrictHostKeyChecking=no ${EC2_INSTANCE} "echo EC2 SSH connection successful && hostname"
                     """
                 }
             }

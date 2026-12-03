@@ -56,7 +56,7 @@ pipeline {
     stages {
         stage('Test EC2 SSH Connection') {
             steps {
-                sshagent(credentials: ['property-suchna-ec2-aws-ssh-access-key']) {
+                sshagent(credentials: ['networkers-ec2-aws-ssh-access-key']) {
                     sh '''
                         ssh -o StrictHostKeyChecking=no \
                             ubuntu@15.252.19.203 \
@@ -65,7 +65,7 @@ pipeline {
                 }
             }
         }
-        
+
         stage('Validate Git Tag') {
             steps {
                 script {

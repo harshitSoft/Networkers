@@ -6,6 +6,7 @@ export const realGalleryItems = [
     title: "Networkers Community Gathering",
     date: "Networkers community",
   },
+  //
   {
     id: "networkers-member-networking",
     category: "Networking Events",

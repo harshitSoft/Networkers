@@ -39,6 +39,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/join-requests").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/chapters", "/api/chapters/**", "/api/events", "/api/events/**", "/api/gallery").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/meetups").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/admin/visitors/profile", "/api/admin/visitors/mine").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/admin/visitors/register", "/api/admin/visitors/register-myself").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/gallery/**").hasAnyRole("SUPER_ADMIN", "ADMIN")
                         .requestMatchers("/api/admin/**", "/api/meetups/admin/**").hasAnyRole("SUPER_ADMIN", "ADMIN")
                         .anyRequest().authenticated())

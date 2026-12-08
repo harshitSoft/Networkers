@@ -48,7 +48,7 @@ export default function UserEvents() {
     <div className="rounded-2xl bg-white p-5 shadow-premium">
 
       <h2 className="mt-1 page-title">Chapter <span className="text-[#E8262A]">Events</span></h2>
-      <p className="mt-1 text-sm text-slate-500">View event details and manage attendance separately.</p>
+      <p className="mt-1 text-sm text-slate-500">Browse upcoming events and register your visit from the Visitors page.</p>
     </div>
     {loading ? <Loader label="Loading chapter events" /> : <><EventSection events={visible} /><AttendanceSection events={visible} rsvps={rsvps} onRespond={respond} /></>}
   </div>;
@@ -69,10 +69,10 @@ function EventSection({ events }) {
 
 function AttendanceSection({ events, rsvps, onRespond }) {
   return <section className="space-y-3">
-    <div><h3 className="section-title !text-brand-primary">Event Attendance</h3><p className="mt-1 text-sm text-slate-500">Confirm whether you will attend each event.</p></div>
-    <div className="space-y-3">{events.map((event) => <div className="card flex flex-wrap items-center justify-between gap-4 p-4" key={event.id}>
+    <div><h3 className="section-title !text-brand-primary">Your registrations</h3><p className="mt-1 text-sm text-slate-500">Register yourself for an event from Visitors. Your registration will be counted as attendance.</p></div>
+    <div className="space-y-3">{events.filter(event=>rsvps[event.id]==="GOING"||rsvps[event.id]==="ATTENDED").map((event) => <div className="card flex flex-wrap items-center justify-between gap-4 p-4" key={event.id}>
       <div><p className="font-black">{event.title}</p><p className="text-sm text-slate-500">{event.eventDate}{event.eventTime ? ` at ${event.eventTime}` : ""}</p></div>
-      <div className="flex flex-wrap gap-2"><button onClick={() => onRespond(event.id, "GOING")} className={rsvps[event.id] === "GOING" ? "btn-primary" : "btn-muted"}>Attending</button><button onClick={() => onRespond(event.id, "NOT_GOING")} className={rsvps[event.id] === "NOT_GOING" ? "btn-primary" : "btn-muted"}>Not attending</button></div>
-    </div>)}{events.length === 0 && <p className="text-sm text-slate-500">No upcoming events.</p>}</div>
+      <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600">Registered</span>
+    </div>)}{!events.some(event=>rsvps[event.id]==="GOING"||rsvps[event.id]==="ATTENDED")&&<p className="text-sm text-slate-500">No event registrations yet.</p>}</div>
   </section>;
 }

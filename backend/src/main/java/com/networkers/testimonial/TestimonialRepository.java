@@ -8,6 +8,8 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 public interface TestimonialRepository extends JpaRepository<Testimonial,Long> {
  Page<Testimonial> findBySender(User sender,Pageable pageable);
+ java.util.Optional<Testimonial> findTopBySenderAndRecipientAndDescriptionOrderBySubmittedAtDesc(User sender,User recipient,String description);
+ java.util.Optional<Testimonial> findTopBySenderAndRecipientAndDescriptionAndExperienceDateOrderBySubmittedAtDesc(User sender,User recipient,String description,java.time.LocalDate experienceDate);
  Page<Testimonial> findByRecipientAndStatus(User recipient,TestimonialStatus status,Pageable pageable);
  Page<Testimonial> findByRecipient(User recipient,Pageable pageable);
  List<Testimonial> findTop5ByRecipientAndStatusAndVisibleTrueOrderBySubmittedAtDesc(User recipient,TestimonialStatus status);

@@ -96,20 +96,7 @@ export default function ManageEvents() {
       toast.error(error.response?.data?.message || "Could not delete event");
     }
   }
-  async function attendance(userId, status) {
-    const updated = await eventApi.confirmAttendance(
-      selectedEvent.id,
-      userId,
-      status,
-    );
-    setRsvps((v) => v.map((r) => (r.userId === userId ? updated : r)));
-    toast.success("Attendance updated");
-  }
-  const counts = {
-    GOING: rsvps.filter((r) => r.status === "GOING" || r.status === "ATTENDED").length,
-    NOT_GOING: rsvps.filter((r) => r.status === "NOT_GOING").length,
-    PENDING: rsvps.filter((r) => r.status === "PENDING").length,
-  };
+  const counts = { GOING: rsvps.filter((r) => r.status === "GOING" || r.status === "ATTENDED").length };
   return (
     <div className="space-y-6">
       <form onSubmit={submit} className="card overflow-hidden p-0">
@@ -266,27 +253,21 @@ export default function ManageEvents() {
                 <div>
                   <h3 className="text-xl font-black">Event Attendance</h3>
                   <p className="mt-1 text-sm text-slate-500">
-                    All invited members are listed, including pending responses.
+                    Member registrations and guest visits registered for this event.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-400">
                     {counts.GOING} Attending
                   </span>
-                  <span className="rounded-full bg-red-500/10 px-3 py-1 text-xs font-bold text-red-400">
-                    {counts.NOT_GOING} Not attending
-                  </span>
-                  <span className="rounded-full bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-400">
-                    {counts.PENDING} Pending
-                  </span>
+                  <span className="rounded-full bg-blue-500/10 px-3 py-1 text-xs font-bold text-blue-400">{rsvps.filter((r)=>r.type==="VISITOR").length} Visitors</span>
                 </div>
               </div>
-              <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2">
                 {[
-                  ["ALL", "All"],
-                  ["GOING", "Attending"],
-                  ["NOT_GOING", "Not attending"],
-                  ["PENDING", "Pending"],
+                  ["ALL", "All registrations"],
+                  ["GOING", "Members"],
+                  ["VISITORS", "Visitors"],
                 ].map(([value, label]) => (
                   <button
                     key={value}
@@ -302,14 +283,11 @@ export default function ManageEvents() {
               <div className="mt-3 space-y-2">
                 {rsvps
                   .filter(
-                    (r) =>
-                      attendanceFilter === "ALL" ||
-                      r.status === attendanceFilter ||
-                      (attendanceFilter === "GOING" && r.status === "ATTENDED"),
+                    (r) => attendanceFilter === "ALL" || (attendanceFilter === "VISITORS" ? r.type === "VISITOR" : r.type !== "VISITOR" && (r.status === attendanceFilter || (attendanceFilter === "GOING" && r.status === "ATTENDED"))),
                   )
                   .map((r) => (
                     <div
-                      key={r.userId}
+                      key={r.userId || r.id}
                       className="flex flex-wrap items-center gap-3 rounded-xl border border-white/10 p-3"
                     >
                       <div className="h-10 w-10 overflow-hidden rounded-full bg-red-500/10">
@@ -326,21 +304,12 @@ export default function ManageEvents() {
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="font-bold">{r.name}</p>
+                        <p className="font-bold">{r.name}{r.type==="VISITOR"&&<span className="ml-2 rounded-full bg-blue-500/10 px-2 py-0.5 text-[10px] text-blue-400">Visitor</span>}</p>
                         <p className="text-xs text-slate-500">
-                          {r.businessName || "Member"}
+                          {r.type==="VISITOR"?`Visitor · registered by ${r.registeredBy||"Member"}`:(r.businessName || "Member")}
                         </p>
                       </div>
-                      <select
-                        className="field !w-auto"
-                        value={r.status}
-                        onChange={(e) => attendance(r.userId, e.target.value)}
-                      >
-                        <option value="PENDING">Pending</option>
-                        <option value="GOING">Attending</option>
-                        <option value="NOT_GOING">Not attending</option>
-                        <option value="ATTENDED">Attended (confirmed)</option>
-                      </select>
+                      <span className="rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-500">Registered</span>
                     </div>
                   ))}
                 {rsvps.length === 0 && (

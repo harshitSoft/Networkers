@@ -12,6 +12,7 @@ import com.networkers.user.Role;
 import com.networkers.user.User;
 import com.networkers.security.CurrentUser;
 import com.networkers.mail.AccountMailService;
+import com.networkers.visitor.VisitorRepository;
 import java.util.Base64;
 import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
@@ -29,9 +30,10 @@ public class EventController {
     private final NotificationService notificationService;
     private final AccountMailService mail;
     private final EventRsvpRepository rsvps;
+    private final VisitorRepository visitors;
 
-    public EventController(EventRepository events, EventImageRepository images, ChapterRepository chapters, UserRepository users, NotificationService notificationService, AccountMailService mail, EventRsvpRepository rsvps) {
-        this.events = events; this.images = images; this.chapters = chapters; this.users = users; this.notificationService = notificationService; this.mail = mail; this.rsvps = rsvps;
+    public EventController(EventRepository events, EventImageRepository images, ChapterRepository chapters, UserRepository users, NotificationService notificationService, AccountMailService mail, EventRsvpRepository rsvps, VisitorRepository visitors) {
+        this.events = events; this.images = images; this.chapters = chapters; this.users = users; this.notificationService = notificationService; this.mail = mail; this.rsvps = rsvps; this.visitors=visitors;
     }
 
     @GetMapping("/api/events")
@@ -46,9 +48,7 @@ public class EventController {
     public ApiResponse<Event> one(@PathVariable Long id) { return ApiResponse.ok("Event", find(id)); }
 
     @GetMapping("/api/events/rsvps/mine") public ApiResponse<java.util.Map<Long,String>> myRsvps(){User user=CurrentUser.get();java.util.Map<Long,String> result=new java.util.HashMap<>();rsvps.findByUser(user).forEach(r->result.put(r.getEvent().getId(),r.getStatus().name()));return ApiResponse.ok("My event responses",result);}
-    @PutMapping("/api/events/{id}/rsvp") public ApiResponse<RsvpView> rsvp(@PathVariable Long id,@RequestBody RsvpRequest request){if(request.status()!=EventRsvpStatus.GOING&&request.status()!=EventRsvpStatus.NOT_GOING)throw new IllegalArgumentException("Choose Attending or Not Attending");Event event=find(id);if(event.getEventDate()!=null&&event.getEventDate().isBefore(LocalDate.now()))throw new IllegalStateException("This event has already started");User user=CurrentUser.get();if(event.getChapter()!=null&&(user.getChapter()==null||!event.getChapter().getId().equals(user.getChapter().getId())))throw new SecurityException("This event is for another chapter");EventRsvp r=rsvps.findByEventAndUser(event,user).orElseGet(EventRsvp::new);r.setEvent(event);r.setUser(user);r.setStatus(request.status());return ApiResponse.ok("Event response saved",view(rsvps.save(r)));}
-    @GetMapping("/api/admin/events/{id}/rsvps") public ApiResponse<List<RsvpView>> eventRsvps(@PathVariable Long id){Event event=find(id);java.util.Map<Long,EventRsvp> responses=new java.util.HashMap<>();rsvps.findByEventOrderByUserFullNameAsc(event).forEach(r->responses.put(r.getUser().getId(),r));return ApiResponse.ok("Event attendance",eligibleMembers(event).stream().map(u->{EventRsvp r=responses.get(u.getId());return r==null?view(u,EventRsvpStatus.PENDING):view(r);}).toList());}
-    @PutMapping("/api/admin/events/{eventId}/rsvps/{userId}") public ApiResponse<RsvpView> confirmAttendance(@PathVariable Long eventId,@PathVariable Long userId,@RequestBody RsvpRequest request){Event event=find(eventId);User user=users.findById(userId).orElseThrow(()->new EntityNotFoundException("User not found"));EventRsvp existing=rsvps.findByEventAndUser(event,user).orElse(null);if(request.status()==EventRsvpStatus.PENDING){if(existing!=null)rsvps.delete(existing);return ApiResponse.ok("Attendance reset to pending",view(user,EventRsvpStatus.PENDING));}EventRsvp r=existing==null?new EventRsvp():existing;r.setEvent(event);r.setUser(user);r.setStatus(request.status());return ApiResponse.ok("Attendance updated",view(rsvps.save(r)));}
+    @GetMapping("/api/admin/events/{id}/rsvps") public ApiResponse<List<RegistrationView>> eventRsvps(@PathVariable Long id){Event event=find(id);List<RegistrationView> members=rsvps.findByEventOrderByUserFullNameAsc(event).stream().filter(r->r.getStatus()==EventRsvpStatus.GOING||r.getStatus()==EventRsvpStatus.ATTENDED).map(r->new RegistrationView(r.getId(),r.getUser().getId(),r.getUser().getFullName(),r.getUser().getProfileImage(),r.getUser().getBusinessName(),r.getStatus(),"MEMBER",null)).toList();List<RegistrationView> guests=visitors.findByEventIdOrderByCreatedAtDesc(id).stream().filter(v->v.getPurpose()==null||!v.getPurpose().equals("Member registration")).map(v->new RegistrationView(v.getId(),null,v.getFullName(),null,v.getBusinessName(),EventRsvpStatus.GOING,"VISITOR",v.getRegisteredBy()==null?null:v.getRegisteredBy().getFullName())).toList();return ApiResponse.ok("Event registrations",java.util.stream.Stream.concat(members.stream(),guests.stream()).toList());}
 
     @PostMapping("/api/admin/events")
     @Transactional
@@ -140,6 +140,7 @@ public class EventController {
     public record ImageRequest(String imageUrl) {}
     public record RsvpRequest(EventRsvpStatus status) {}
     public record RsvpView(Long id,Long userId,String name,String avatar,String businessName,EventRsvpStatus status) {}
+    public record RegistrationView(Long id,Long userId,String name,String avatar,String businessName,EventRsvpStatus status,String type,String registeredBy) {}
     private RsvpView view(EventRsvp r){return new RsvpView(r.getId(),r.getUser().getId(),r.getUser().getFullName(),r.getUser().getProfileImage(),r.getUser().getBusinessName(),r.getStatus());}
     private RsvpView view(User u,EventRsvpStatus status){return new RsvpView(null,u.getId(),u.getFullName(),u.getProfileImage(),u.getBusinessName(),status);}
 }

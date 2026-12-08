@@ -25,6 +25,7 @@ import ReferralsGiven from "../pages/referrals/ReferralsGiven.jsx";
 import GiveReferral from "../pages/referrals/GiveReferral.jsx";
 import UserChapters from "../pages/chapters/UserChapters.jsx";
 import UserEvents from "../pages/events/UserEvents.jsx";
+import VisitorRegistration from "../pages/events/VisitorRegistration.jsx";
 import BusinessOpportunities from "../pages/opportunities/BusinessOpportunities.jsx";
 import CreateOpportunity from "../pages/opportunities/CreateOpportunity.jsx";
 import Meetups from "../pages/meetups/Meetups.jsx";
@@ -103,6 +104,7 @@ export default function AppRoutes() {
           <Route path="/testimonials/history" element={<Testimonials />} />
           <Route path="/user/chapters" element={<UserChapters />} />
           <Route path="/user/events" element={<UserEvents />} />
+          <Route path="/user/visitors" element={<VisitorRegistration />} />
           <Route path="/opportunities" element={<BusinessOpportunities />} />
           <Route path="/opportunities/create" element={<CreateOpportunity />} />
           <Route path="/meetups" element={<Meetups />} />

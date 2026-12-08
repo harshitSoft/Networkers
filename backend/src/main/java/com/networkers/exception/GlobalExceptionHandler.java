@@ -40,7 +40,17 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<ApiResponse<Void>> conflict(DataIntegrityViolationException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiResponse.fail("The request conflicts with an existing record. Refresh and try again."));
+        org.slf4j.LoggerFactory.getLogger(GlobalExceptionHandler.class).error("Database constraint rejected request", ex);
+        String detail = ex.getMostSpecificCause() == null ? null : ex.getMostSpecificCause().getMessage();
+        String normalized = detail == null ? "" : detail.toLowerCase(java.util.Locale.ROOT);
+        String message = normalized.contains("foreign key")
+                ? "A referenced member or record no longer exists. Refresh the page and select an active member."
+                : normalized.contains("reference_number") || normalized.contains("reference")
+                ? "The testimonial reference could not be generated. Please submit again."
+                : normalized.contains("not-null") || normalized.contains("null value")
+                ? "Some required testimonial information is missing. Check the member, date, and description, then try again."
+                : "The data could not be saved because it conflicts with a database constraint. Check the server log for the constraint name.";
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiResponse.fail(message));
     }
 
     @ExceptionHandler(Exception.class)

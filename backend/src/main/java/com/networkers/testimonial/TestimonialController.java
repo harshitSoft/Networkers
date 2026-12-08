@@ -1,7 +1,6 @@
 package com.networkers.testimonial;
 
 import com.networkers.common.ApiResponse;
-import com.networkers.common.PageResponse;
 import com.networkers.notification.NotificationService;
 import com.networkers.security.CurrentUser;
 import com.networkers.user.User;
@@ -26,9 +25,15 @@ public class TestimonialController {
   if(!recipient.isEnabled()||recipient.isDeleted()||recipient.getRole()==null||!(recipient.getRole().name().equals("USER")||recipient.getRole().name().equals("BUSINESS_USER")))throw new IllegalArgumentException("Select an active member");
   if(sender.getId().equals(recipient.getId()))throw new IllegalArgumentException("You cannot write a testimonial for yourself");
   String description=clean(req.description()); if(description.length()<20)throw new IllegalArgumentException("Testimonial must be at least 20 characters");
-  if(records.existsRecentDuplicate(sender,recipient,description,LocalDateTime.now().minusMinutes(2)))throw new IllegalStateException("This testimonial was just submitted");
-  Testimonial t=new Testimonial();t.setSender(sender);t.setRecipient(recipient);t.setDescription(description);t.setExperienceDate(req.experienceDate());t.setStatus(TestimonialStatus.PENDING);t.setVisible(true);t.setReferenceNumber("NW-TST-"+UUID.randomUUID().toString().substring(0,10).toUpperCase(Locale.ROOT));
-  Testimonial saved=records.saveAndFlush(t);notifications.notify(recipient,"You Received a New Testimonial!",sender.getFullName()+" has shared a testimonial about your services.","/testimonials/history?record="+saved.getId());return ApiResponse.ok("Testimonial submitted for review",dto(saved));
+  // Do not create a second copy when a user retries after a slow response or
+  // double-click. Return the original record so the operation is idempotent.
+  var existing=records.findTopBySenderAndRecipientAndDescriptionAndExperienceDateOrderBySubmittedAtDesc(sender,recipient,description,req.experienceDate());
+  if(existing.isPresent())return ApiResponse.ok("This testimonial was already submitted",dto(existing.get()));
+  Testimonial t=new Testimonial();t.setSender(sender);t.setRecipient(recipient);t.setDescription(description);t.setExperienceDate(req.experienceDate());t.setStatus(TestimonialStatus.PENDING);t.setVisible(true);t.setReferenceNumber("NW-TST-"+UUID.randomUUID().toString().replace("-","").toUpperCase(Locale.ROOT));
+  Testimonial saved=records.saveAndFlush(t);
+  try { notifications.notify(recipient,"You Received a New Testimonial!",sender.getFullName()+" has shared a testimonial about your services.","/testimonials/history?record="+saved.getId()); }
+  catch (RuntimeException notificationFailure) { org.slf4j.LoggerFactory.getLogger(TestimonialController.class).warn("Testimonial {} was saved but its notification could not be delivered",saved.getId(),notificationFailure); }
+  return ApiResponse.ok("Testimonial submitted for review",dto(saved));
  }
  @GetMapping("/given") public ApiResponse<?> given(@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size){var p=records.findBySender(CurrentUser.get(),PageRequest.of(Math.max(page,0),Math.min(100,Math.max(1,size)),Sort.by(Sort.Direction.DESC,"submittedAt")));return ApiResponse.ok("Given testimonials",page(p));}
  @GetMapping("/received") public ApiResponse<?> received(@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size,@RequestParam(defaultValue="false") boolean includePending){User u=CurrentUser.get();var pageable=PageRequest.of(Math.max(page,0),Math.min(100,Math.max(1,size)),Sort.by(Sort.Direction.DESC,"submittedAt"));var p=includePending?records.findByRecipient(u,pageable):records.findByRecipientAndStatus(u,TestimonialStatus.APPROVED,pageable);return ApiResponse.ok("Received testimonials",page(p));}

@@ -16,6 +16,8 @@ public interface ReferralRepository extends JpaRepository<Referral, Long> {
     Page<Referral> findByReceivedBy(User user, Pageable pageable);
     Page<Referral> findByGivenBy(User user, Pageable pageable);
     Optional<Referral> findByOpenReferralPostAndReceivedBy(OpenReferralPost post, User user);
+    @Query("select r.openReferralPost.id from Referral r where r.receivedBy = :user and r.openReferralPost.id in :postIds")
+    List<Long> findContactedOpenReferralPostIds(User user, List<Long> postIds);
     long countByStatus(ReferralStatus status);
     long countByGivenBy(User user);
     long countByReceivedBy(User user);

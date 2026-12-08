@@ -120,8 +120,13 @@ public class ReferralController {
     }
     @GetMapping("/api/referrals/open/network") public ApiResponse<List<OpenReferralPostResponse>> openFromNetwork() {
         User user = CurrentUser.get();
-        List<OpenReferralPostResponse> posts = openReferralPosts.openFromNetwork(user).stream()
-                .map(post -> new OpenReferralPostResponse(post, referrals.findByOpenReferralPostAndReceivedBy(post, user).isPresent()))
+        List<OpenReferralPost> networkPosts = openReferralPosts.openFromNetwork(user);
+        List<Long> postIds = networkPosts.stream().map(OpenReferralPost::getId).toList();
+        java.util.Set<Long> contactedPostIds = postIds.isEmpty()
+                ? java.util.Collections.emptySet()
+                : new java.util.HashSet<>(referrals.findContactedOpenReferralPostIds(user, postIds));
+        List<OpenReferralPostResponse> posts = networkPosts.stream()
+                .map(post -> new OpenReferralPostResponse(post, contactedPostIds.contains(post.getId())))
                 .toList();
         return ApiResponse.ok("Network open referrals", posts);
     }

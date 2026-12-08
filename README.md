@@ -20,8 +20,9 @@ names in the service configuration and store secret values in AWS Secrets Manage
 
 ## Run Backend
 
-```bash
+```powershell
 cd backend
+$env:JAVA_TOOL_OPTIONS='-Duser.timezone=UTC'
 mvn spring-boot:run
 ```
 

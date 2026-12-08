@@ -30,7 +30,9 @@ public class ChapterController {
 
     @GetMapping("/api/chapters/{id}")
     public ApiResponse<Map<String, Object>> publicChapter(@PathVariable Long id) {
-        return ApiResponse.ok("Chapter", dto(find(id)));
+        Chapter chapter = find(id);
+        if (!chapter.isActive()) throw new EntityNotFoundException("Chapter not found");
+        return ApiResponse.ok("Chapter", dto(chapter));
     }
 
     @PostMapping("/api/admin/chapters")

@@ -37,6 +37,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/login", "/api/auth/password/forgot/**").permitAll()
                         .requestMatchers("/health", "/api/health", "/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/join-requests").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/chapter-invites/validate").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/chapter-invites").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/chapters", "/api/chapters/**", "/api/events", "/api/events/**", "/api/gallery").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/meetups").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/admin/visitors/profile", "/api/admin/visitors/mine").authenticated()

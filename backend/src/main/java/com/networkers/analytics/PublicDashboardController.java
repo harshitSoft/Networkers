@@ -29,3 +29,4 @@ public class PublicDashboardController {
  public record RevenuePoint(String label,BigDecimal value){}
  public record DashboardView(PageResponse<RankView> topReferrers,PageResponse<RankView> mostActive,PageResponse<RankView> topRevenueContributors,PageResponse<RankView> topAttenders,BigDecimal totalRevenue,List<RevenuePoint> revenueTrend,long selectedReferralCount,BigDecimal selectedRevenue){}
 }
+//

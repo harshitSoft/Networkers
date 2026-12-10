@@ -35,6 +35,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/login", "/api/auth/password/forgot/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/app/version/android").permitAll()
                         .requestMatchers("/health", "/api/health", "/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/join-requests").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/chapter-invites/validate").permitAll()
